@@ -1,5 +1,6 @@
 import express from 'express';
 import { loadConfig } from './config.js';
+import { registerMessengerWebhook } from './messenger-webhook.js';
 import { verifyAppProxyRequest, isAllowedShop } from './proxy-auth.js';
 import { createRateLimiter } from './rate-limit.js';
 import { fetchAndValidateRemoteImage, validateDataUrlImage } from './images.js';
@@ -23,6 +24,9 @@ const limiter = createRateLimiter({ limit: config.maxRequestsPerMinute });
 ensureCacheDir();
 
 app.disable('x-powered-by');
+
+// KOKO Messenger webhook relay (registered before the JSON parser to keep the raw body).
+registerMessengerWebhook(app);
 app.use(express.json({
   limit: config.maxBodyBytes,
   type: ['application/json', 'application/*+json'],
